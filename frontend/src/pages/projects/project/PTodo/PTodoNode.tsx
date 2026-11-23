@@ -87,7 +87,7 @@ export interface PTodoNodeProps {
 function PTodoNode({ todo, onEdit, onStateChange, onDelete }: PTodoNodeProps) {
 	//====================== DATA ======================
 	const { usersEntries, groupEntries } = useProject();
-	const [editTodo, setEditTodo] = useState<Partial<ITodo | undefined>>(undefined);
+	const [editTodo, setEditTodo] = useState<Partial<ITodo | undefined>>(todo.new ? {name: todo.name} : undefined);
 
 	const [now] = useState<number>(() => new Date().setHours(0, 0, 0, 0));
 	const dateDelta = ((editTodo?.date ?? todo.date).setHours(0, 0, 0, 0) - now) / TIME_1D;
