@@ -13,6 +13,7 @@ import CText from "../../text/CText";
 import { sxMerger } from "../../../util/UStyles";
 import CStack from "../../layout/CStack";
 import { appTheme } from "../../../../src/style/theme";
+import type { TDate, TDateRange } from "../../../types/components/inputs/CDateSelector";
 
 const EEditType = {
 	DATE: "DATE",
@@ -21,12 +22,18 @@ const EEditType = {
 } as const satisfies Record<string, string>;
 type TEditType = keyof typeof EEditType;
 
+const EEditStage = {
+	START: "START",
+	END: "END",
+} as const satisfies Record<string, string>;
+type TEditStage = keyof typeof EEditStage;
+
 export interface CDateSelectorProps extends Omit<CPopoverProps, "onChange"> {
-	value: Date;
+	value: TDate;
 	minYear?: number;
 	maxYear?: number;
 
-	onChange?: (date: Date) => void;
+	onChange?: (date: TDate) => void;
 }
 
 function CDateSelector({
@@ -41,6 +48,7 @@ function CDateSelector({
 	}, []);
 
 	const [edit, setEdit] = useState<TEditType>(EEditType.DATE);
+	const [currentStage, setCurrentStage] = useState<TEditStage>(EEditStage.START);
 	const [displayDate, setDisplayDate] = useState<Date>(
 		() => new Date(new Date().getFullYear(), new Date().getMonth(), 1, 0, 0, 0, 0),
 	);
@@ -56,6 +64,15 @@ function CDateSelector({
 				0,
 			),
 	);
+
+	//====================== HELPERS ======================
+	const isWithin = (currentDate: Date): boolean => {
+		if (value instanceof Date) return currentDate.getTime() == value.getTime();
+		return (
+			value.start.getTime() <= currentDate.getTime() &&
+			currentDate.getTime() <= value.end.getTime()
+		);
+	};
 
 	//====================== HANDLERS ======================
 	const checkDate = (date: Date) => {
@@ -85,6 +102,24 @@ function CDateSelector({
 		});
 	};
 
+	const handleOnClick = (selected: Date) => {
+		if (value instanceof Date) {
+			onChange?.(selected);
+			return;
+		}
+		let stage = currentStage;
+		if (stage == EEditStage.START && selected.getTime() > value.end.getTime())
+			stage = EEditStage.END;
+		else if (stage == EEditStage.END && selected.getTime() < value.start.getTime())
+			stage = EEditStage.START;
+		const nValue: TDateRange = {
+			...value,
+			[stage.toLowerCase() as "start" | "end"]: selected,
+		};
+		onChange?.(nValue);
+		setCurrentStage((prev) => (prev == stage ? EEditStage.END : EEditStage.START));
+	};
+
 	//====================== NODES ======================
 	const getDaysLine = (): ReactNode => {
 		const output: ReactNode[] = [];
@@ -112,7 +147,7 @@ function CDateSelector({
 				<Grid size={1} sx={{ display: "flex", justifyContent: "center" }}>
 					<CButtonText
 						styling={
-							currentDate.getTime() == value.getTime()
+							isWithin(currentDate)
 								? "secondary-light"
 								: currentDate.getTime() == today.getTime()
 									? "light"
@@ -121,7 +156,7 @@ function CDateSelector({
 						textProps={{ size: "sm" }}
 						padding={0}
 						sx={style.dayButton(currentDate, displayDate.getMonth())}
-						onClick={() => onChange?.(currentDate)}
+						onClick={() => handleOnClick(currentDate)}
 					>
 						{currentDate.getDate()}
 					</CButtonText>

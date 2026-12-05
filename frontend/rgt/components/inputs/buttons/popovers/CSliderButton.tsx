@@ -7,19 +7,14 @@ import {
 } from "../../../../style/components/inputs/buttons/popover/CSliderButtonStyle";
 import { appTheme } from "../../../../../src/style/theme";
 import { sxMerger } from "../../../../util/UStyles";
-
-export interface ISliderButtonEntry {
-	value: number;
-	display?: string;
-	color?: string;
-}
+import type { ISliderEntry } from "../../bars/CSlider";
 
 export interface CSliderButtonProps extends Omit<
 	CButtonTextProps,
 	"onClick" | "icon" | "onChange"
 > {
 	value: number;
-	entries: ISliderButtonEntry[];
+	entries: ISliderEntry[];
 
 	onChange?: (value: number) => void;
 }
@@ -35,12 +30,6 @@ function CSliderButton({ entries, value, onChange, sx, ...other }: CSliderButton
 	}, [entries, value]);
 	const [buttonRef, setButtonRef] = useState<HTMLButtonElement | null>(null);
 
-	const min = entries.reduce((last, current) =>
-		current.value < last.value ? current : last,
-	).value;
-	const max = entries.reduce((last, current) =>
-		current.value > last.value ? current : last,
-	).value;
 	const current = entries.find((entry) => {
 		return entry.value == value;
 	});
@@ -62,8 +51,7 @@ function CSliderButton({ entries, value, onChange, sx, ...other }: CSliderButton
 					setButtonRef(null);
 				}}
 				sliderProps={{
-					min,
-					max,
+					entries,
 					step: 1,
 				}}
 				onChange={onChange}
