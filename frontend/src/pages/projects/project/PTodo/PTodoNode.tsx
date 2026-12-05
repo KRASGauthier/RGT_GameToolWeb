@@ -9,9 +9,6 @@ import { TIME_1D } from "../../../../../rgt/consts";
 import CButtonIcon from "../../../../../rgt/components/inputs/buttons/CButtonIcon";
 import CDateButton from "../../../../../rgt/components/inputs/buttons/popovers/CDateButton";
 import CTagButton from "../../../../../rgt/components/inputs/buttons/popovers/CTagButton";
-import CSliderButton, {
-	type ISliderButtonEntry,
-} from "../../../../../rgt/components/inputs/buttons/popovers/CSliderButton";
 import { appTheme } from "../../../../style/theme";
 import CAccordion from "../../../../../rgt/components/surfaces/CAccordion";
 import type { TUID } from "../../../../../rgt/types/TShared";
@@ -19,75 +16,33 @@ import CTextFieldOutlined from "../../../../../rgt/components/inputs/text/CTextF
 import CTextFieldOutlinedMultiline from "../../../../../rgt/components/inputs/text/CTextFieldOutlinedMultiline";
 import type { TCardStyling } from "../../../../../rgt/style/components/surfaces/CCardStyle";
 import type { TButtonStylingTypes } from "../../../../../rgt/style/components/inputs/buttons/CButtonStyle";
-
-const importanceEntries: ISliderButtonEntry[] = [
-	{
-		value: 0,
-		display: "---",
-		color: appTheme.colors.valid[5],
-	},
-	{
-		value: 1,
-		display: "-",
-		color: appTheme.colors.valid[7],
-	},
-	{
-		value: 2,
-		display: "~",
-		color: appTheme.colors.warning[6],
-	},
-	{
-		value: 3,
-		display: "!",
-		color: appTheme.colors.error[7],
-	},
-	{
-		value: 4,
-		display: "!!!",
-		color: appTheme.colors.error[5],
-	},
-];
-
-const difficultyEntries: ISliderButtonEntry[] = [
-	{
-		value: 0,
-		display: "Very easy",
-		color: appTheme.colors.valid[5],
-	},
-	{
-		value: 1,
-		display: "Easy",
-		color: appTheme.colors.valid[7],
-	},
-	{
-		value: 2,
-		display: "Medium",
-		color: appTheme.colors.warning[6],
-	},
-	{
-		value: 3,
-		display: "Hard",
-		color: appTheme.colors.error[7],
-	},
-	{
-		value: 4,
-		display: "Vary hard",
-		color: appTheme.colors.error[5],
-	},
-];
+import type { TDate } from "../../../../../rgt/types/components/inputs/CDateSelector";
+import type { ISliderEntry } from "../../../../../rgt/components/inputs/bars/CSlider";
+import CSliderButton from "../../../../../rgt/components/inputs/buttons/popovers/CSliderButton";
 
 export interface PTodoNodeProps {
 	todo: ITodo;
+	importances: ISliderEntry[];
+	difficulties: ISliderEntry[];
 
 	onEdit: (uid: TUID, data: Partial<ITodo>) => Promise<boolean>;
 	onStateChange: (uid: TUID, state: TTodoState) => void;
 	onDelete: (todo: ITodo) => void;
 }
 
-function PTodoNode({ todo, onEdit, onStateChange, onDelete }: PTodoNodeProps) {
+function PTodoNode({
+	todo,
+	importances,
+	difficulties,
+	onEdit,
+	onStateChange,
+	onDelete,
+}: PTodoNodeProps) {
 	//====================== DATA ======================
 	const { usersEntries, groupEntries } = useProject();
-	const [editTodo, setEditTodo] = useState<Partial<ITodo | undefined>>(todo.new ? {name: todo.name} : undefined);
+	const [editTodo, setEditTodo] = useState<Partial<ITodo | undefined>>(
+		todo.new ? { name: todo.name } : undefined,
+	);
 
 	const [now] = useState<number>(() => new Date().setHours(0, 0, 0, 0));
 	const dateDelta = ((editTodo?.date ?? todo.date).setHours(0, 0, 0, 0) - now) / TIME_1D;
@@ -151,8 +106,9 @@ function PTodoNode({ todo, onEdit, onStateChange, onDelete }: PTodoNodeProps) {
 	};
 
 	//Date
-	const handleDateChange = (date: Date) => {
+	const handleDateChange = (date: TDate) => {
 		setEditTodo((prev) => {
+			if (!(date instanceof Date)) return prev;
 			return {
 				...(prev ?? {}),
 				date: date,
@@ -303,13 +259,14 @@ function PTodoNode({ todo, onEdit, onStateChange, onDelete }: PTodoNodeProps) {
 						values={editTodo?.tags ?? todo.tags}
 						onChange={handleTagChanged}
 						emptyColor={getSelectorAccent()}
+						emptyText="No tag"
 					/>
 					<CSliderButton
 						disabled={todo.state != "current"}
 						textProps={{ weight: 7, size: "sm" }}
 						onChange={(value) => handleSlides(value, "importance")}
 						value={editTodo?.importance ?? todo.importance}
-						entries={importanceEntries}
+						entries={importances}
 					/>
 					<CSliderButton
 						disabled={todo.state != "current"}
@@ -317,7 +274,7 @@ function PTodoNode({ todo, onEdit, onStateChange, onDelete }: PTodoNodeProps) {
 						sx={{ minWidth: "100px" }}
 						onChange={(value) => handleSlides(value, "difficulty")}
 						value={editTodo?.difficulty ?? todo.difficulty}
-						entries={difficultyEntries}
+						entries={difficulties}
 					/>
 					<CSplitterRow />
 					{editTodo && (
