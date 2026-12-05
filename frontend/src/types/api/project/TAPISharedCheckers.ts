@@ -1,5 +1,8 @@
 import type { TAPIChecker } from "../../../../rgt/types/api/TAPI";
 
+//--------------------------------------------------
+//                     OPTIONS
+//--------------------------------------------------
 export const KProjectChecker: TAPIChecker = {
 	owner: {
 		type: "string",
@@ -19,12 +22,8 @@ export const KProjectChecker: TAPIChecker = {
 		optional: true,
 	},
 	users: {
-		type: "array",
-		checker: {
-			value: {
-				type: "string",
-			},
-		},
+		type: "string",
+		isArray: true,
 	},
 	version: {
 		type: "checker",
@@ -74,12 +73,8 @@ export const KProjectUserChecker: TAPIChecker = {
 		type: "string",
 	},
 	groups: {
-		type: "array",
-		checker: {
-			value: {
-				type: "string",
-			},
-		},
+		type: "string",
+		isArray: true,
 	},
 	isOwner: {
 		type: "boolean",

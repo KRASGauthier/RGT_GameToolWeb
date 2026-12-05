@@ -50,6 +50,14 @@ export const API_PROJECT_USER = "/projectusers";
 export const API_PROJECT_USER_TARGET = "/:projectuser";
 export const API_PROJECT_USER_GROUPS = "/groups";
 
+//Tags
+export const API_TAGS = "/tags";
+
+//Todo
+export const API_PROJECT_TODO = "/todo";
+export const API_PROJECT_TODO_TARGET = "/:todo";
+export const API_PROJECT_TODO_STATE = "/state";
+
 //====================== CONSTS ======================
 export const AUTH_MIN_USER = 3;
 export const AUTH_MAX_USER = 30;
