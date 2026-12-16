@@ -20,6 +20,7 @@ import CProjectProvider from "../../../context/CProjectContext";
 import PProjectSettings from "../PProjectSettings/PProjectSettings";
 import PProjectUsers from "../PProjectUsers/PProjectUsers";
 import PProjectGroups from "../PProjectGroups/PProjectGroups";
+import PProjectBugs from "../PProjectBugs/PProjectBugs";
 
 //--------------------------------------------------
 //                     SECTIONS
@@ -121,6 +122,8 @@ function PProjectNavSub({}: PProjectNavProps) {
 				return <PProjectUsers />;
 			case EProjectSections.groups:
 				return <PProjectGroups />;
+			case EProjectSections.bugs:
+				return <PProjectBugs />;
 		}
 	}, [section]);
 

@@ -8,6 +8,7 @@ import {
 	ROUTE_PROJECT,
 	ROUTE_PROJECT_ID,
 	ROUTE_PROJECT_NEW,
+	ROUTE_PROJECT_BUG_ID,
 	ROUTE_PROJECT_SECCTION,
 } from "./consts";
 import PAuth from "../rgt/pages/PAuth/PAuth";
@@ -39,7 +40,12 @@ function App() {
 									element={<PProjectNew />}
 								/>
 								<Route
-									path={ROUTE_PROJECT + ROUTE_PROJECT_ID + ROUTE_PROJECT_SECCTION}
+									path={
+										ROUTE_PROJECT +
+										ROUTE_PROJECT_ID +
+										ROUTE_PROJECT_SECCTION +
+										ROUTE_PROJECT_BUG_ID
+									}
 									element={<PProjectNav />}
 								/>
 							</Route>

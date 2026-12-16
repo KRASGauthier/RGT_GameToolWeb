@@ -19,6 +19,7 @@ export const ROUTE_PROJECT = "/project";
 export const ROUTE_PROJECT_NEW = "/new";
 export const ROUTE_PROJECT_ID = "/:tab";
 export const ROUTE_PROJECT_SECCTION = "/:section?";
+export const ROUTE_PROJECT_BUG_ID = "/:bugId?";
 
 //Users
 export const ROUTE_USERS_ME = "/users/me";
@@ -44,6 +45,11 @@ export const API_PROJECT_TARGET_PICTURE = "/picture";
 //Groups
 export const API_GROUPS = "/groups";
 export const API_GROUPS_TARGET = "/:group";
+
+//Bugs
+export const API_BUGS = "/bugs";
+export const API_BUGS_TARGET = "/:bugid";
+export const API_BUGS_LOGS = "/logs";
 
 //====================== CONSTS ======================
 export const AUTH_MIN_USER = 3;
